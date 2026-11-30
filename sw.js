@@ -1,4 +1,4 @@
-const CACHE_NAME = 'koef-belt-scale-v9';
+const CACHE_NAME = 'koef-belt-scale-v10';
 const ASSETS = [
   './',
   './index.html',

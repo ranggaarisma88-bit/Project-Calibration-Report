@@ -132,6 +132,10 @@
     gap: 10px;
     margin-bottom: 12px;
   }
+  .top-meta-grid > div,
+  .grid-2 > div {
+    min-width: 0;
+  }
 
   .test-block {
     background: #17191d;
@@ -201,6 +205,7 @@
   }
   input {
     width: 100%;
+    min-width: 0;
     padding: 11px 10px;
     font-size: 15px;
     font-family: "SF Mono", "JetBrains Mono", Consolas, monospace;
@@ -353,12 +358,14 @@
   .c-err  { color: #c99494; }
 
   .row {
-    display: flex; justify-content: space-between;
+    display: flex; justify-content: space-between; gap: 12px;
     font-size: 12px; padding: 6px 0; color: #8b93a1;
   }
+  .row span:first-child { flex-shrink: 0; }
   .row span:last-child {
     font-family: "SF Mono", "JetBrains Mono", Consolas, monospace;
     font-weight: 500; color: #c9cdd3;
+    text-align: right; word-break: break-word;
   }
   .divider { height: 1px; background: #262a30; margin: 14px 0; }
 
@@ -668,6 +675,13 @@ function getStatus(errPct, tol) {
 function onInputChange() {
   simpanData();
   updateLivePreview();
+  if (lastReportData) {
+    const newTagId = document.getElementById('tagId').value.trim();
+    if (lastReportData.tagId !== newTagId) {
+      lastReportData.tagId = newTagId;
+      renderResultView(false);
+    }
+  }
 }
 
 function updateLivePreview() {
@@ -1240,8 +1254,14 @@ function downloadJPG() {
   ctx.fillText('TAG ID', tagCenterX, tagBoxY + 30);
 
   ctx.fillStyle = r.tagId ? '#eceef1' : '#6b7280';
-  ctx.font = 'bold 21px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  ctx.fillText(r.tagId || '-', tagCenterX, tagBoxY + 62, tagBoxW - 24);
+  const tagText = r.tagId || '-';
+  let tagFontSize = 21;
+  ctx.font = `bold ${tagFontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  while (tagFontSize > 13 && ctx.measureText(tagText).width > tagBoxW - 24) {
+    tagFontSize -= 1;
+    ctx.font = `bold ${tagFontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  }
+  ctx.fillText(tagText, tagCenterX, tagBoxY + 62, tagBoxW - 24);
   ctx.textAlign = 'left';
 
   let y = headerH + topGap;
@@ -1406,13 +1426,11 @@ function downloadJPG() {
 <script>
 // ===== POP-UP INSTAL APLIKASI =====
 (function () {
-  const DISMISS_KEY = 'beltScaleInstallDismissed'; // berlaku selama tab masih terbuka
+  const DISMISS_KEY = 'beltScaleInstallDismissed';
 
-  // Sudah dibuka sebagai aplikasi terpasang: tidak perlu pop-up
   if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return;
 
   const ua = navigator.userAgent;
-  // Browser di dalam aplikasi lain (WhatsApp, Instagram, dll.) tidak bisa instal
   const isAndroidInApp = /Android/i.test(ua) &&
     /FBAN|FBAV|FB_IAB|Instagram|\bLine\/|MicroMessenger|TikTok|musical_ly|BytedanceWebview|Telegram|; wv\)/i.test(ua);
 
@@ -1446,9 +1464,9 @@ function downloadJPG() {
     }
     if (!promptEvent) return;
     const ev = promptEvent;
-    promptEvent = null; // satu event hanya bisa dipakai sekali
+    promptEvent = null;
     dismiss();
-    ev.prompt();        // langsung membuka dialog instal bawaan
+    ev.prompt();
   });
 
   later.addEventListener('click', dismiss);
@@ -1457,7 +1475,6 @@ function downloadJPG() {
     if (e.key === 'Escape' && overlay.classList.contains('show')) dismiss();
   });
 
-  // Browser menyatakan aplikasi siap diinstal: tampilkan pop-up
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     promptEvent = e;
