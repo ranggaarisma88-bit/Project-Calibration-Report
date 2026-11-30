@@ -1204,10 +1204,14 @@ function downloadJPG() {
   const afterCardsGap = r.isSingle ? 26 : (cardGap + summaryH + 24);
   const H = headerH + topGap + cardsTotalH + afterCardsGap + heroH + 68;
 
+  // 3x (lebar 2520px) untuk 1-3 tes, otomatis 2x (lebar 1680px) jika tes banyak agar aman di iOS/HP
+  const SCALE = (W * H * 9 <= 12000000 && H * 3 <= 4096) ? 3 : 2;
+
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = W * SCALE;
+  canvas.height = H * SCALE;
   const ctx = canvas.getContext('2d');
+  ctx.scale(SCALE, SCALE);
 
   const statusColor = (kls) => kls === 'ok' ? '#2c6e3f' : (kls === 'warn' ? '#9c6b16' : '#b33a3a');
   const statusBg    = (kls) => kls === 'ok' ? 'rgba(155,176,148,0.18)' : (kls === 'warn' ? 'rgba(212,187,138,0.2)' : 'rgba(201,148,148,0.2)');
@@ -1414,11 +1418,11 @@ function downloadJPG() {
       if (blob) {
         triggerDownload(URL.createObjectURL(blob), true);
       } else {
-        triggerDownload(canvas.toDataURL('image/jpeg', 0.95), false);
+        triggerDownload(canvas.toDataURL('image/jpeg', 0.98), false);
       }
-    }, 'image/jpeg', 0.95);
+    }, 'image/jpeg', 0.98);
   } else {
-    triggerDownload(canvas.toDataURL('image/jpeg', 0.95), false);
+    triggerDownload(canvas.toDataURL('image/jpeg', 0.98), false);
   }
 }
 </script>
